@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: "AI Character Passport",
-  description: "Character consistency & asset management for AI creators",
+  title: "分镜制作台 · Character Passport",
+  description: "AI 短剧分镜、人物道具资产与连续性工作台",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en" className="h-full antialiased">
-      <body className={`${inter.className} bg-white text-neutral-900 min-h-full flex flex-col tracking-normal`}>
-        {children}
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="zh-CN" className="h-full antialiased"><body>{children}</body></html>;
 }

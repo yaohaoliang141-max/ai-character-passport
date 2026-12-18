@@ -6,6 +6,9 @@ export interface Shot {
   duration: string;
   prompt: string;
   narration: string;
+  title?: string;
+  size?: string;
+  camera?: string;
   videoUrl?: string; // Local Object URL for preview
 }
 

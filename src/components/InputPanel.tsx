@@ -1,22 +1,21 @@
 import { useState, useRef } from 'react';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { useCharacterStore } from '../store/useCharacterStore';
+import { useCharacterStore, type Character } from '../store/useCharacterStore';
 import { useStoryboardStore, Shot } from '../store/useStoryboardStore';
-import { Settings, Sparkles, FileText, Video, UploadCloud, Image as ImageIcon, X } from 'lucide-react';
+import { Sparkles, FileText, Video, UploadCloud, Image as ImageIcon, X } from 'lucide-react';
 import { extractFramesFromVideo, Frame } from '../utils/videoExtractor';
 
-export const InputPanel = () => {
-  const { apiKey, baseUrl, model, setSettings } = useSettingsStore();
-  const { characters } = useCharacterStore();
-  const { setShots, setIsGenerating, isGenerating, clearShots } = useStoryboardStore();
+export const InputPanel = ({ projectCharacters = [] }: { projectCharacters?: Character[] }) => {
+  const { apiKey, baseUrl, model } = useSettingsStore();
+  const { characters: localCharacters } = useCharacterStore();
+  const characters = [...projectCharacters, ...localCharacters];
+  const { setShots, setIsGenerating, isGenerating } = useStoryboardStore();
   
-  const [activeTab, setActiveTab] = useState<'text' | 'video'>('video');
+  const [activeTab, setActiveTab] = useState<'text' | 'video'>('text');
   const [script, setScript] = useState('');
   const [selectedCharId, setSelectedCharId] = useState('');
   const [characterImage, setCharacterImage] = useState<string | null>(null);
   const [error, setError] = useState('');
-
-  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [framesPreview, setFramesPreview] = useState<Frame[]>([]);
   const [extracting, setExtracting] = useState(false);
   
@@ -26,13 +25,12 @@ export const InputPanel = () => {
   const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setVideoFile(file);
       setExtracting(true);
       setError('');
       try {
         const frames = await extractFramesFromVideo(file, 20);
         setFramesPreview(frames);
-      } catch (err) {
+      } catch {
         setError('从视频提取关键帧失败。');
       } finally {
         setExtracting(false);
@@ -75,7 +73,7 @@ export const InputPanel = () => {
     
     setError('');
     setIsGenerating(true);
-    clearShots();
+
 
     const character = characters.find(c => c.id === selectedCharId) || null;
     // If a saved character is selected, prioritize its saved referenceImage for the prompt
@@ -101,15 +99,15 @@ export const InputPanel = () => {
         throw new Error(data.error || '生成分镜失败。请检查 API Key、Base URL 或 模型名称是否正确。');
       }
       
-      const shotsWithIds = data.shots.map((s: any) => ({
+      const shotsWithIds = data.shots.map((s: Omit<Shot, 'id'>) => ({
         ...s,
         id: crypto.randomUUID()
       })) as Shot[];
       
       setShots(shotsWithIds);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.message || '生成过程中发生未知错误。');
+      setError(err instanceof Error ? err.message : '生成过程中发生未知错误。');
     } finally {
       setIsGenerating(false);
     }
@@ -134,7 +132,7 @@ export const InputPanel = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Option 1: Dropdown */}
           <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 flex flex-col justify-center">
-            <label className="block text-[12px] font-bold text-neutral-400 uppercase tracking-widest mb-2">选项 1: 从角色库选择</label>
+            <label className="block text-[12px] font-bold text-neutral-400 uppercase tracking-widest mb-2">选项 1: 从人物资产选择</label>
             <select
               value={selectedCharId}
               onChange={handleCharSelectChange}

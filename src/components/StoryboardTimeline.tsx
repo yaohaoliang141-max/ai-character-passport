@@ -111,7 +111,7 @@ const ShotCard = ({ shot, index }: { shot: Shot; index: number }) => {
               <div>
                 <label className="text-[12px] font-bold text-neutral-400 uppercase tracking-widest mb-2 block">配音 / 旁白</label>
                 <div className="text-[16px] text-neutral-700 italic border-l-2 border-blue-200 pl-4 py-1 leading-relaxed bg-gradient-to-r from-blue-50/30 to-transparent rounded-r-lg">
-                  "{shot.narration}"
+                  &ldquo;{shot.narration}&rdquo;
                 </div>
               </div>
             )}

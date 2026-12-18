@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Character, useCharacterStore } from '../store/useCharacterStore';
 import { Upload, X } from 'lucide-react';
 import { PromptPreview } from './PromptPreview';
@@ -10,19 +10,12 @@ interface Props {
 
 export const CharacterForm = ({ character, onClose }: Props) => {
   const { addCharacter, updateCharacter } = useCharacterStore();
-  const [formData, setFormData] = useState<Omit<Character, 'id' | 'createdAt'>>({
+  const [formData, setFormData] = useState<Omit<Character, 'id' | 'createdAt'>>(() => character ?? ({
     name: '',
     basePrompt: '',
     appearanceTags: '',
     styleLighting: '',
-    referenceImage: null,
-  });
-
-  useEffect(() => {
-    if (character) {
-      setFormData(character);
-    }
-  }, [character]);
+    referenceImage: null, }) );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -51,7 +44,7 @@ export const CharacterForm = ({ character, onClose }: Props) => {
   const livePreviewChar: Character = {
     ...formData,
     id: character?.id || 'preview-id',
-    createdAt: character?.createdAt || Date.now(),
+    createdAt: character?.createdAt ?? 0,
   };
 
   return (
@@ -64,7 +57,7 @@ export const CharacterForm = ({ character, onClose }: Props) => {
             <h2 className="text-2xl font-bold text-card-foreground">
               {character ? 'Edit Character' : 'New Character'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-secondary rounded-full transition-colors hidden md:block md:invisible">
+            <button onClick={onClose} className="p-2 hover:bg-secondary rounded-full transition-colors ">
               <X size={20} />
             </button>
           </div>

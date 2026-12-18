@@ -18,6 +18,12 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'script-architect-settings',
+      version: 1,
+      partialize: ({baseUrl, model}) => ({baseUrl, model}),
+      migrate: (saved) => {
+        const old = saved as Partial<SettingsState> | undefined;
+        return {baseUrl: old?.baseUrl || 'https://api.openai.com/v1', model: old?.model || 'gpt-4o'};
+      },
     }
   )
 );

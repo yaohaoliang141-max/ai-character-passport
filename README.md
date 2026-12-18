@@ -8,11 +8,11 @@
 
 <kbd>分镜工作台</kbd>　<kbd>生产资产库</kbd>　<kbd>连续性检查</kbd>　<kbd>提示词交接</kbd>
 
-[V2 界面实拍](#v2-界面实拍) · [功能一览](#v2-功能一览) · [17 秒操作演示](./docs/media/ai-character-passport-v2-demo.mp4?raw=true) · [运行当前公开版本](#运行当前公开版本)
+[V2 界面实拍](#v2-界面实拍) · [功能一览](#v2-功能一览) · [17 秒操作演示](./docs/media/ai-character-passport-v2-demo.mp4?raw=true) · [本地安装](#本地安装) · [旧版源码备份](https://github.com/yaohaoliang141-max/ai-character-passport/tree/legacy/v1)
 
 </div>
 
-> **版本说明：** 本页的工作台、截图和视频来自已运行的 **V2 本地预览**。仓库默认分支目前仍是原版源码，此次先发布新版文档与演示素材。克隆 `main` 会运行下文的原版，不会出现 V2 界面。
+> **当前版本：V2 已在 `main` 发布。** 下方为实拍界面与项目用法。原版源码保存在 [legacy/v1](https://github.com/yaohaoliang141-max/ai-character-passport/tree/legacy/v1)。
 
 ## V2 界面实拍
 
@@ -72,34 +72,45 @@
 
 **边界：** 连续性检查比较的是已填写的设定和版本，不识别生成后的视频画面，也不保证不串脸。工作台不会自动生成视频或替你在第三方平台提交。资产管理、分镜编辑、内置样例和导出无需模型 Key；真实 AI 拆镜会向所选模型服务发送用户提交的内容，不建议拿保密资料试用不熟悉的服务。
 
-## 运行当前公开版本
+## 本地安装
 
-以下命令启动 **`main` 分支的原版**，不是上面的 V2 预览。原版支持剧本拆镜、视频关键帧预处理、指定角色参考、镜头展示及逐镜复制。
+当前 `main` 下载后就是 **V2 分镜制作台**。资产管理、手工分镜、连续性检查、内置样例和导出均不需要 API Key。需要 [Node.js LTS](https://nodejs.org/)（本版已在 Node.js 24 下验证）和 Git。
 
-1. 安装 [Node.js LTS](https://nodejs.org/) 和 Git。
-2. 在终端运行：
+```bash
+git clone https://github.com/yaohaoliang141-max/ai-character-passport.git
+cd ai-character-passport
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 3017
+```
 
-   ```bash
-   git clone https://github.com/yaohaoliang141-max/ai-character-passport.git
-   cd ai-character-passport
-   npm ci
-   npm run dev -- --hostname 127.0.0.1
-   ```
+打开 [http://127.0.0.1:3017](http://127.0.0.1:3017)，默认显示《门后的来信》。点左侧项目名可新建空白项目，或用右上的「导出」菜单导入自己的 JSON 备份。
 
-3. 打开终端显示的本地地址（默认 [http://127.0.0.1:3000](http://127.0.0.1:3000)）。在设置面板填写 OpenAI 兼容服务的 Base URL、模型名和 API Key。
-4. 选择剧本或参考视频，指定角色参考后生成草稿。参考图和视频抽出的关键帧会随主动提交的请求发送给你配置的服务商；请只使用自己有权使用的素材。
+想以生产构建运行，可使用：
 
-> 原版 API 设置保存在浏览器本地存储中，镜头列表仅在当前页面会话保留；刷新前先复制需要的内容。建议仅本地运行，不直接将原版接口暴露到公网。
+```bash
+npm run build
+npm start -- --hostname 127.0.0.1 --port 3017
+```
+
+Windows 用户构建完也可双击 [打开分镜工作台.cmd](./打开分镜工作台.cmd)。常用操作见 [V2 使用说明](./V2-使用说明.md)。
+
+### 按需开启 AI 拆镜
+
+1. 进入「AI 拆镜 → API 配置」，填入可信服务的 Base URL、API Key 和与你所选服务相符的模型名。默认支持 OpenAI、DeepSeek 和 OpenRouter；图像输入要求该模型支持视觉。
+2. 粘贴剧本，或使用参考视频抽帧。需要人物设定时，从 V2 人物资产选择版本；上传过的第一张参考图会随此次请求发送。点「一键解析生成分镜」，检查草稿，再导入当前场次。
+3. 第三方兼容服务由**运行应用的人**通过 `ACP_TRUSTED_MODEL_BASE_URL` 在服务端配置一个可信的 Base URL（配置后重启）。浏览器不能把任意地址设成服务端请求目标；Key 只留在当前页面会话，不写进项目备份。
+
+本次发布验收用本机模拟模型验证了「上传 JPEG → 创建人物资产 → 剧本与参考图进入拆镜请求 → 返回三镜 → 导入、绑定和刷新恢复」。未使用外部付费模型，模型输出质量还需按你的剧本另行试跑。**这是本地制作工具，不是公共模型代理。**
 
 <details>
-<summary>代码结构（默认分支）</summary>
+<summary>代码结构</summary>
 
 | 路径 | 用途 |
 | :--- | :--- |
-| `src/app` | 页面和 AI 拆镜 API。 |
-| `src/components` | 剧本／参考视频输入、角色卡、镜头面板、模型设置与提示词预览。 |
-| `src/store` | 角色、设置和分镜的前端状态。 |
-| `src/utils` | 视频帧提取和角色提示词格式化。 |
-| `docs/media` | V2 预览的原创样例截图与实操录屏。 |
+| `src/components/ProductionDesk.tsx` | 分镜工作台、资产库、审核和提示词交接。 |
+| `src/utils/productionDesk.ts` | 项目格式、连续性规则、提示词与 CSV 导出。 |
+| `src/app/api/generate-shots` | AI 拆镜请求处理、允许的模型地址和模型结果校验。 |
+| `src/components/InputPanel.tsx` | 剧本输入、视频参考帧和人物选择。 |
+| `public/desk` / `docs/media` | 内置演示图、实际页面截图和操作录屏。 |
 
 </details>

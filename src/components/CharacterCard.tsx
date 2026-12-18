@@ -1,6 +1,5 @@
 import { Character } from '../store/useCharacterStore';
 import { Trash2, Edit } from 'lucide-react';
-import Image from 'next/image';
 
 interface Props {
   character: Character;

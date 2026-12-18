@@ -42,14 +42,14 @@ export const SettingsModal = () => {
             
             <div className="p-6 space-y-5">
               <div className="bg-blue-50 text-blue-800 text-[13px] px-4 py-3 rounded-xl border border-blue-100/50 leading-relaxed">
-                <span className="font-semibold block mb-1">原生支持任何兼容 OpenAI 格式的 API。</span>
-                支持如 DeepSeek (深度求索)、Qwen (通义千问)、MiniMax、Kimi 等国内大模型，以及 GPT-4o / Claude。仅需填入对应的 Base URL 即可。
+                <span className="font-semibold block mb-1">支持 OpenAI、DeepSeek、OpenRouter。</span>
+                其他兼容服务需由本机管理员添加可信 Base URL。Key 不写入项目文件，刷新后需重新填写。
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-neutral-700 mb-2 tracking-wide">API Key</label>
                 <input
-                  type="password"
+                  type="password" aria-label="API Key" autoComplete="off"
                   value={apiKey}
                   onChange={e => setSettings({ apiKey: e.target.value })}
                   className="w-full bg-white border border-neutral-200 rounded-xl px-4 py-3 text-[15px] focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
@@ -60,7 +60,7 @@ export const SettingsModal = () => {
                 <label className="block text-sm font-semibold text-neutral-700 mb-2 tracking-wide">Base URL</label>
                 <input
                   type="text"
-                  value={baseUrl}
+                  aria-label="Base URL" value={baseUrl}
                   onChange={e => setSettings({ baseUrl: e.target.value })}
                   className="w-full bg-white border border-neutral-200 rounded-xl px-4 py-3 text-[15px] focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
                   placeholder="如: https://api.deepseek.com/v1"
@@ -70,7 +70,7 @@ export const SettingsModal = () => {
                 <label className="block text-sm font-semibold text-neutral-700 mb-2 tracking-wide">Model <span className="text-neutral-400 font-normal ml-1">(建议使用具备视觉能力的模型)</span></label>
                 <input
                   type="text"
-                  value={model}
+                  aria-label="模型名称" value={model}
                   onChange={e => setSettings({ model: e.target.value })}
                   className="w-full bg-white border border-neutral-200 rounded-xl px-4 py-3 text-[15px] focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
                   placeholder="如: deepseek-chat, qwen-vl-max"
